@@ -62,6 +62,7 @@
  *   10-second per-card cooldown prevents repeated reads.
  */
 
+
 #include <Arduino.h>
 #include <SPI.h>
 #include <SD.h>
@@ -71,6 +72,13 @@
 #include <MFRC522.h>
 #include <BluetoothSerial.h>
 #include <ctype.h>
+
+
+#define STATUS_LED 2
+#define LED_ON LOW   // Common for active-low onboard LEDs
+bool successLedActive = false;
+uint32_t ledStartedAt = 0;
+
 
 // --------------------------- Pin configuration ---------------------------
 static constexpr uint8_t RFID_SS_PIN  = 5;
@@ -137,7 +145,9 @@ String twoDigits(int value) {
 }
 
 String dateString(const DateTime &now) {
-  return twoDigits(now.day()) + "_" + twoDigits(now.month()) + "_" + String(now.year());
+  return twoDigits(now.day()) + "_" +
+         twoDigits(now.month()) + "_" +
+         String(now.year());
 }
 
 String isoDate(const DateTime &now) {
@@ -146,6 +156,20 @@ String isoDate(const DateTime &now) {
 
 String timeString(const DateTime &now) {
   return twoDigits(now.hour()) + ":" + twoDigits(now.minute()) + ":" + twoDigits(now.second());
+}
+
+void blinkSuccessLED() {
+  digitalWrite(STATUS_LED, LED_ON);
+  ledStartedAt = millis();
+  successLedActive = true;
+}
+
+void updateSuccessLED() {
+  if (successLedActive &&
+      (uint32_t)(millis() - ledStartedAt) >= 2000UL) {
+    digitalWrite(STATUS_LED, !LED_ON);
+    successLedActive = false;
+  }
 }
 
 // The compiler supplies a wall-clock time, not the upload time or a time zone.
@@ -238,8 +262,12 @@ bool setClock(const DateTime &target) {
   rtc.adjust(target);
   uint8_t state;
   const DateTime actual = readClock(state);
+const uint32_t actualTime = actual.unixtime();
+const uint32_t targetTime = target.unixtime();
+
   rtcReady = state == CLOCK_OK &&
-             actual.unixtime() - target.unixtime() <= 1U;
+           actualTime >= targetTime &&
+           actualTime - targetTime <= 1U;
   clockWriteUnverified = !rtcReady;
   if (!rtcReady) Serial.println(F("RTC update failed verification. Check wiring and resend TIME|YYYY-MM-DD HH:MM:SS."));
   return rtcReady;
@@ -301,6 +329,7 @@ void startClock() {
     Serial.println(F("DS3231 ready."));
   }
 }
+
 
 // Only display readings from the DS3231. A slow Bluetooth transfer may skip
 // display updates, but the chip continues to keep time independently.
@@ -817,8 +846,10 @@ bool recordVisit(const VisitorCard &visitor) {
     Serial.println(F("Visit write failed: could not save the daily CSV."));
     return false;
   }
+  blinkSuccessLED();  
   lastVisitTime = now.unixtime();
   Serial.println(checkout ? F("CHECK-OUT recorded.") : F("CHECK-IN recorded."));
+  
   return true;
 }
 
@@ -1034,7 +1065,11 @@ void setup() {
   delay(500);
   Serial.println();
   Serial.println(F("Library Register ESP32 starting..."));
+  Serial.print("Build date: ");
+  Serial.println(__DATE__);
 
+  Serial.print("Build time: ");
+  Serial.println(__TIME__);
 
   SPI.begin(18, 19, 23);
   sdSPI.begin(14, 27, 13, SD_CS_PIN);
@@ -1042,7 +1077,8 @@ void setup() {
   pinMode(SD_CS_PIN, OUTPUT);
   digitalWrite(RFID_SS_PIN, HIGH);
   digitalWrite(SD_CS_PIN, HIGH);
-
+  pinMode(STATUS_LED, OUTPUT);
+  digitalWrite(STATUS_LED, !LED_ON);
   Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN);
   startClock();
 
@@ -1072,5 +1108,6 @@ void loop() {
   pollBluetooth();
   scanForVisitor();
   pollLiveClock();
+  updateSuccessLED();
   delay(10);
 }
