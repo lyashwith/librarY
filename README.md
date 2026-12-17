@@ -67,18 +67,8 @@ them into Excel files and reports.
 > The app is standalone, so you don't need Python.
 
 > [!WARNING]
-> Antivirus software may flag `LibraryRegister.exe` by mistake, because it is an unsigned PyInstaller app. Download it only from this repository, and don't switch your antivirus off to run it.
+> Antivirus software may flag `LibraryRegister.exe` by mistake, because it is an unsigned PyInstaller app. Download it only from this repository.
 
-### Ubuntu app (unstable)
-
-1. Download the `librarY` executable using the Ubuntu button above.
-2. Open a terminal in the directory where the file was downloaded.
-3. Make the executable runnable and launch it:
-
-   ```sh
-   chmod +x librarY
-   ./librarY
-   ```
 
 ### From source
 
