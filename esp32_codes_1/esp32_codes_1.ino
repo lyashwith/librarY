@@ -245,29 +245,61 @@ bool setClock(const DateTime &target) {
   return rtcReady;
 }
 
+
 void startClock() {
   uint8_t state;
   readClock(state);
+
   const DateTime built(F(__DATE__), F(__TIME__));
-  // Consume each build once, even on a disconnected boot. Never reset a
-  // running clock or replay the compile date after a later battery failure.
+
   Preferences settings;
+
   if (validClock(built) && settings.begin("library-rtc", false)) {
     const uint32_t stamp = built.unixtime();
-    if (stamp > settings.getUInt("build", 0)) {
-      if (settings.putUInt("build", stamp) != sizeof(stamp)) {
-        Serial.println(F("Could not save RTC build marker. Automatic setup skipped."));
-      } else if (state == CLOCK_STOPPED || state == CLOCK_INVALID) {
+    const uint32_t savedStamp = settings.getUInt("build", 0);
+
+    if (stamp > savedStamp) {
+      bool initialisationSuccessful = false;
+
+      if (state == CLOCK_STOPPED || state == CLOCK_INVALID) {
         Serial.println(F("Setting approximate local time from new build. Verify with TIME."));
-        setClock(built);
+
+        // Only consider the build processed if RTC setup succeeds.
+        initialisationSuccessful = setClock(built);
+
+        if (!initialisationSuccessful) {
+          Serial.println(F("RTC initialisation failed. Will retry on next boot."));
+        }
+      }
+      else if (state == CLOCK_OK) {
+        // Existing RTC time is valid. Do not overwrite it.
+        initialisationSuccessful = true;
+      }
+      else {
+        // CLOCK_IO: RTC is unavailable. Do not consume the build marker.
+        Serial.println(F("RTC unavailable. Automatic setup will retry on next boot."));
+      }
+
+      // Save the marker only after successful initialisation
+      // or confirmation that the existing RTC clock is valid.
+      if (initialisationSuccessful) {
+        if (settings.putUInt("build", stamp) != sizeof(stamp)) {
+          Serial.println(F("Could not save RTC build marker."));
+        }
       }
     }
+
     settings.end();
-  } else {
+  }
+  else {
     Serial.println(F("Automatic RTC setup unavailable. Use USB TIME."));
   }
+
   printClock();
-  if (rtcReady) Serial.println(F("DS3231 ready."));
+
+  if (rtcReady) {
+    Serial.println(F("DS3231 ready."));
+  }
 }
 
 // Only display readings from the DS3231. A slow Bluetooth transfer may skip
