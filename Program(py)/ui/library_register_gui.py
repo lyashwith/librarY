@@ -19,9 +19,8 @@ from __future__ import annotations
 Keep this file focused on widgets, callbacks, and user interaction.
 Business logic and file/serial operations are imported from the backend module.
 Run with: py library_register_gui.py
-
 Animations follow the system's "Animation effects" setting unless Settings
-says otherwise. Settings are kept per user on this computer.
+says otherwise. Settings are kept per user on this computer. vikas
 """
 
 
