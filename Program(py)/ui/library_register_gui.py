@@ -1,5 +1,5 @@
 """
-This file is part of librarY.
+This file is part of librarY.TAMMU
 
 librarY is free software: you can redistribute it and/or modify
 it under the terms of the GNU Affero General Public License as
