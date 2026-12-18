@@ -19,9 +19,9 @@ DefaultGroupName=librarY
 DisableProgramGroupPage=yes
 
 UninstallDisplayIcon={app}\{#MyAppExeName}
-SetupIconFile=C:\Users\lyash\librarY\Program(py)\ui\icons\app_icon.ico
+SetupIconFile=..\Program(py)\ui\icons\app_icon.ico
 
-LicenseFile=C:\Users\lyash\librarY\LICENSE
+LicenseFile=..\LICENSE
 
 OutputDir=Output
 OutputBaseFilename=librarY_Setup
@@ -37,9 +37,8 @@ PrivilegesRequired=lowest
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional icons:"
 
 [Files]
-Source: "C:\Users\lyash\librarY\Program(py)\ui\dist\librarY.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\Users\lyash\librarY\LICENSE"; DestDir: "{app}"; DestName: "LICENSE"; Flags: ignoreversion
-
+Source: "..\Program(py)\ui\dist\librarY.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE"; Flags: ignoreversion
 [Icons]
 Name: "{autoprograms}\librarY"; Filename: "{app}\{#MyAppExeName}"
 Name: "{autodesktop}\librarY"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
