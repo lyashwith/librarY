@@ -255,6 +255,8 @@ esp32_codes_1/                Desk reader firmware
 Documents/                    Screenshots
 ```
 
+
+
 ## Authors
 
 <table align="center">
@@ -271,8 +273,30 @@ Documents/                    Screenshots
         <strong>@vaibuworks</strong>
       </a>
     </td>
+    <td align="center" width="180">
+      <a href="https://github.com/yashmithshetty-alt">
+        <img src="Documents/authors/yashmithshetty-alt.png" width="88" height="88" alt="@yashmithshetty-alt"><br>
+        <strong>@yashmithshetty-alt</strong>
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="180">
+      <a href="https://github.com/TANMAI1717">
+        <img src="Documents/authors/TANMAI1717.png" width="88" height="88" alt="@TANMAI1717"><br>
+        <strong>@TANMAI1717</strong>
+      </a>
+    </td>
+    <td align="center" width="180">
+      <a href="https://github.com/vikascrg-jpg">
+        <img src="Documents/authors/vikascrg-jpg.png" width="88" height="88" alt="@vikascrg-jpg"><br>
+        <strong>@vikascrg-jpg</strong>
+      </a>
+    </td>
   </tr>
 </table>
+
+
 
 # License
 
