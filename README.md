@@ -298,6 +298,16 @@ Documents/                    Screenshots
 
 
 
-# License
+## License
 
-#### This project is licensed under the GNU Affero General Public License v3.0. See "LICENSE" (LICENSE) for details.
+This project is licensed under the **BSD 3-Clause License**.
+
+Copyright (c) 2026, Yashwith L Salian and contributors.
+
+See the [LICENSE](LICENSE) file for the complete license terms.
+
+### Third-party components
+
+This project includes third-party components and resources
+that are distributed under their respective licenses.
+Refer to the individual license files in the repository.
